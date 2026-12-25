@@ -1,6 +1,6 @@
 # @sharadox/animation-web-library
 
-> React animations (Motion-based where needed); reduced motion respected.
+> React animations (Motion-based where needed) and a logo floating in 3D (three.js, React Three Fiber); reduced motion respected.
 
 - /ease: EASE = [0.22, 1, 0.36, 1] (cubic-bezier), the one easing every Sharadox animation uses (Motion `ease`, or CSS cubic-bezier)
 - /reveal: <Reveal delay y=24 blur=6 margin="-12% 0px" className>children</Reveal>
@@ -8,7 +8,9 @@
 - /in-view: useInView<T>(threshold=0.35) → [ref, inView]
 - /count-up: useCountUp(target, start, durationMs=1600) → number
 - /marquee: useMarquee<T>({ speed=40 }) → ref for a track with two identical groups; drag + fling; horizontal wheel or Shift + wheel glides it smoothly (eased, line-mode wheels in pixels; the event stops at the strip so a page smooth scroller doesn't also move; vertical wheel left to the page); no auto-motion with reduced motion
-- Peer: react. License: Sharadox Open Source License 0.3.0
+- `/floating-mark-scene` (default export, client only: next/dynamic with ssr false) <FloatingMarkScene svg label width? fit=0.5 entrance="rise"|"fade" rest? material?={color,metalness,roughness,clearcoat,clearcoatRoughness} camera?={position,fov} background? lights? fallback? onStart? className style>{extra scene objects}</FloatingMarkScene>: a flat SVG mark as polished metal in 3D filling its box; fit = share of the box's smaller side its larger side takes; floats, faces the pointer when near, grab and spin with a throw settling on whole turns; pauses off screen; still with prefers-reduced-motion; fallback without WebGL; onStart on the first frame (hide a flat stand-in then)
+- `/floating-mark` <FloatingMark svg still control onLocate width position rest shape material environmentBlur entrance onStart/>: the mark in your own Canvas; `/mark-control` useMarkControl<Box>() → { box, control, locate, grabbable, grabbing, visible }; `/mark-geometry` markGeometry({ svg, width=1, depth, bevelThickness, bevelSize, bevelSegments=4, curveSegments=8 }) → ExtrudeGeometry (DoubleSide material); `/drawing-size` drawingSize(svg) → { width, height }
+- Peer: react; optional peers three and @react-three/fiber (only the 3D modules). License: Sharadox Open Source License 0.3.0
 - Reveal and useCountUp show their final state when mounted during a soft navigation (web-library isSoftNavigation, e.g. a language switch)
 - /scroll-word/word: ScrollWord: one word of a ScrollWords sentence, brightening as scroll progress reaches its place (used by ScrollWords)
 - `/offscreen-loops` <OffscreenLoops within?="main" margin?="200px"/>: pauses each endless, clock-driven animation (and each SVG animated with SMIL <animate>) while what it moves is off screen and plays it on before it returns; only resumes what it paused (entrances, scroll-driven and style-paused animations untouched); put it once in the page
