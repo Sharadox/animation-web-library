@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/animation-web-library`, newest first.
 
+## 0.5.1
+
+ScrollWords takes variable: a CSS custom property that receives each word's progress (0 to 1) instead of its opacity, so a page can light the words with its own colors and keep their contrast.
+
 ## 0.5.0
 
 A logo floating in 3D: FloatingMarkScene (fitted to its box, rise or fade entrance, pointer facing, grab and spin, paused off screen, still with reduced motion), and its parts FloatingMark, useMarkControl, markGeometry and drawingSize, extracted from Luis Pires Decor's hero; three and @react-three/fiber are optional peers.

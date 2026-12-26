@@ -11,4 +11,6 @@ export interface ScrollWordProperties {
   opacity: readonly [number, number];
   /** How many words' worth of scroll each word takes to light up. */
   span: number;
+  /** A CSS custom property that receives the word's progress, 0 to 1, instead of its opacity. */
+  variable?: string;
 }

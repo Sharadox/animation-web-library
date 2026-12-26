@@ -7,4 +7,9 @@ export interface ScrollWordsProperties {
   opacity?: readonly [number, number];
   /** How many words' worth of scroll each word takes to light up. Defaults to 1.5. */
   span?: number;
+  /**
+   * A CSS custom property (such as "--lit") that receives each word's progress, 0 to 1, instead of its opacity, so
+   * the page lights the words with its own colors: dimmed by opacity, a word falls below the contrast text needs.
+   */
+  variable?: string;
 }
