@@ -2,6 +2,14 @@
 
 What changed in each version of `@sharadox/animation-web-library`, newest first.
 
+## 0.5.0
+
+A logo floating in 3D: FloatingMarkScene (fitted to its box, rise or fade entrance, pointer facing, grab and spin, paused off screen, still with reduced motion), and its parts FloatingMark, useMarkControl, markGeometry and drawingSize, extracted from Luis Pires Decor's hero; three and @react-three/fiber are optional peers.
+
+## 0.4.4
+
+Uses web-library 0.12.1-development.75, so the Luis Pires Decor sites install one copy of it.
+
 ## 0.4.3
 
 License hub layout (LICENSE.md, texts in source/license), AGENTS.md, flat workspace paths, verb-named scripts and changelog entries for every version; no change to the code.
