@@ -29,3 +29,24 @@ test("lights the last word fully by the end of the scroll", async () => {
   );
   expect(container.querySelector("span")!.style.opacity).toBe("1");
 });
+
+test("hands each word's progress to a CSS custom property instead of dimming it, for colors that keep their contrast", async () => {
+  const { container } = render(<ScrollWords text="Kept readable" variable="--lit" />);
+  const word = container.querySelector<HTMLSpanElement>("p > span")!;
+  expect(word.style.getPropertyValue("--lit")).toBe("0");
+  expect(word.style.opacity).toBe("");
+  const { motionValue } = await import("motion/react");
+  const { ScrollWord } = await import("@sharadox/animation-web-library/scroll-word/word");
+  const { container: last } = render(
+    <ScrollWord
+      word="last"
+      index={1}
+      count={2}
+      progress={motionValue(1)}
+      opacity={[0.12, 1]}
+      span={1.5}
+      variable="--lit"
+    />,
+  );
+  expect(last.querySelector("span")!.style.getPropertyValue("--lit")).toBe("1");
+});
