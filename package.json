@@ -72,7 +72,7 @@
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "@types/three": "^0.180.0",
+    "@types/three": "^0.188.0",
     "@vitest/coverage-v8": "^5.1.1",
     "eslint": "9.39.5",
     "happy-dom": "^21.0.4",
@@ -81,7 +81,7 @@
     "prettier": "^3.10.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "three": "^0.180.0",
+    "three": "^0.188.0",
     "turbo": "^2.11.13",
     "typedoc": "^0.28.20",
     "typescript": "6.0.3",
@@ -94,7 +94,7 @@
   "peerDependencies": {
     "@react-three/fiber": "^9.8.2",
     "react": ">=19",
-    "three": "^0.180.0"
+    "three": "^0.188.0"
   },
   "peerDependenciesMeta": {
     "@react-three/fiber": {
