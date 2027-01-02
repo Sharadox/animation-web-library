@@ -1,16 +1,117 @@
 # @sharadox/animation-web-library
 
-> React animations (Motion-based where needed) and a logo floating in 3D (three.js, React Three Fiber); reduced motion respected.
+> Scroll, number and 3D animations for React: reveal on view, words lighting up on scroll, in-view, count-up, an endless marquee you can drag, and a logo floating in 3D.
 
-- /ease: EASE = [0.22, 1, 0.36, 1] (cubic-bezier), the one easing every Sharadox animation uses (Motion `ease`, or CSS cubic-bezier)
-- /reveal: <Reveal delay y=24 blur=6 margin="-12% 0px" className>children</Reveal>
-- /scroll-word: <ScrollWords text className offset=["start 80%","end 40%"] opacity=[0.12,1] span=1.5 variable? /> (variable: a CSS custom property that gets each word's 0–1 progress instead of its opacity)
-- /in-view: useInView<T>(threshold=0.35) → [ref, inView]
-- /count-up: useCountUp(target, start, durationMs=1600) → number
-- /marquee: useMarquee<T>({ speed=40 }) → ref for a track with two identical groups; drag + fling; horizontal wheel or Shift + wheel glides it smoothly (eased, line-mode wheels in pixels; the event stops at the strip so a page smooth scroller doesn't also move; vertical wheel left to the page); no auto-motion with reduced motion
-- `/floating-mark-scene` (default export, client only: next/dynamic with ssr false) <FloatingMarkScene svg label width? fit=0.5 entrance="rise"|"fade" rest? material?={color,metalness,roughness,clearcoat,clearcoatRoughness} camera?={position,fov} background? lights? fallback? onStart? className style>{extra scene objects}</FloatingMarkScene>: a flat SVG mark as polished metal in 3D filling its box; fit = share of the box's smaller side its larger side takes; floats, faces the pointer when near, grab and spin with a throw settling on whole turns; pauses off screen; still with prefers-reduced-motion; fallback without WebGL; onStart on the first frame (hide a flat stand-in then)
-- `/floating-mark` <FloatingMark svg still control onLocate width position rest shape material environmentBlur entrance onStart/>: the mark in your own Canvas; `/mark-control` useMarkControl<Box>() → { box, control, locate, grabbable, grabbing, visible }; `/mark-geometry` markGeometry({ svg, width=1, depth, bevelThickness, bevelSize, bevelSegments=4, curveSegments=8 }) → ExtrudeGeometry (DoubleSide material); `/drawing-size` drawingSize(svg) → { width, height }
-- Peer: react; optional peers three and @react-three/fiber (only the 3D modules). License: Sharadox Open Source License 0.3.0
-- Reveal and useCountUp show their final state when mounted during a soft navigation (web-library isSoftNavigation, e.g. a language switch)
-- /scroll-word/word: ScrollWord: one word of a ScrollWords sentence, brightening as scroll progress reaches its place (used by ScrollWords)
-- `/offscreen-loops` <OffscreenLoops within?="main" margin?="200px"/>: pauses each endless, clock-driven animation (and each SVG animated with SMIL <animate>) while what it moves is off screen and plays it on before it returns; only resumes what it paused (entrances, scroll-driven and style-paused animations untouched); put it once in the page
+Full documentation: https://sharadox.com/en/documentation/animation-web-library
+
+Animations for React websites: content that reveals as it scrolls into view, sentences that light up word by word, counters that count up, an endless strip you can grab and fling, and a logo floating in 3D. Each one respects reduced-motion settings.
+
+## API
+
+| Import                                   | Export                                                                                                         | What it does                                                                                                                                                                                                                                                                                                                                                        |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `…/ease`                                 | `EASE`: the easing every animation uses, cubic-bezier(0.22, 1, 0.36, 1)                                        |
+| `…/reveal`                               | `<Reveal delay? y? blur? margin? className?>`                                                                  | Fades, lifts and unblurs its children the first time they scroll into view (Motion)                                                                                                                                                                                                                                                                                 |
+| `…/scroll-word`                          | `<ScrollWords text className? offset? opacity? span? variable?>`                                               | A paragraph whose words brighten as it scrolls through the viewport; with `variable` ("--lit"), each word's progress (0 to 1) goes to that CSS custom property instead of its opacity, for colors that keep the text's contrast                                                                                                                                     |
+| `…/in-view`                              | `useInView(threshold = 0.35)` → `[reference, inView]`                                                          | True once the element has been visible enough; stays true                                                                                                                                                                                                                                                                                                           |
+| `…/count-up`                             | `useCountUp(target, start, durationMilliseconds = 1600)`                                                       | Eases a number from 0 to the target; jumps there with reduced motion                                                                                                                                                                                                                                                                                                |
+| `…/marquee`                              | `useMarquee({ speed = 40 })` → reference                                                                       | An endless strip (two identical groups side by side) that slides, can be dragged and flung with inertia, and glides sideways under a trackpad or Shift + wheel                                                                                                                                                                                                      |
+| `…/floating-mark-scene` (default export) | `<FloatingMarkScene svg label width? fit? entrance? material? camera? background? lights? fallback? onStart?>` | A flat mark (an SVG) as polished metal floating in 3D, filling its box: it floats, faces the pointer when near, can be grabbed and spun, pauses off screen, and holds still with reduced motion. Fitted to the box (`fit`, half its smaller side by default) or a set `width`. Needs `three` and `@react-three/fiber`; load it with `next/dynamic` and `ssr: false` |
+
+The 3D pieces need the optional peers `three` and `@react-three/fiber` (`pnpm add three @react-three/fiber`); nothing else in the library does.
+
+```tsx
+// A static flat mark shows first (no layout shift, no spinner); the 3D one fades in over it.
+const FloatingMarkScene = dynamic(() => import("@sharadox/animation-web-library/floating-mark-scene"), { ssr: false });
+<FloatingMarkScene svg={markSvg} label="Micael Pires" fit={0.5} entrance="fade" onStart={() => setStarted(true)} />;
+```
+
+```tsx
+const [card, seen] = useInView<HTMLDivElement>();
+const followers = useCountUp(12480, seen);
+```
+
+### Also exported
+
+Smaller parts, mostly building blocks of the main exports:
+
+- `…/floating-mark`: `<FloatingMark svg still control onLocate width? position? rest? shape? material? environmentBlur? entrance? onStart?>`, the mark itself inside a `Canvas` of your own (with `useMarkControl`), for scenes with more in them
+- `…/mark-control`: `useMarkControl<Box>()` → `{ box, control, locate, grabbable, grabbing, visible }`: the pointer, drags, throws and visibility a floating mark needs
+- `…/mark-geometry`: `markGeometry({ svg, width = 1, depth?, bevelThickness?, bevelSize?, bevelSegments = 4, curveSegments = 8 })` → a `three` `ExtrudeGeometry`: the drawing's paths extruded with a soft bevel, centered, the right way up
+- `…/drawing-size`: `drawingSize(svg)` → `{ width, height }` from the viewBox (or the width and height attributes)
+- `…/scroll-word/word`: ScrollWord: one word of a ScrollWords sentence, brightening as scroll progress reaches its place (used by ScrollWords)
+
+## Install
+
+```sh
+pnpm add @sharadox/animation-web-library
+```
+
+## API
+
+Each export in a line: its signature and the first sentence of its JSDoc. Its properties, examples and the rest of its words: https://sharadox.com/en/documentation/animation-web-library.
+
+### `@sharadox/animation-web-library/count-up`
+
+- `useCountUp(target: number, start: boolean, durationMilliseconds?: number): number`: Counts from 0 to `target` with an ease-out once `start` is true (for example from `useInView`).
+
+### `@sharadox/animation-web-library/drawing-size`
+
+- `drawingSize(svg: string): DrawingSize`: An SVG drawing's size in its own units: its viewBox's width and height, or its `width` and `height` attributes when it has no viewBox.
+- `interface DrawingSize`: A drawing's size in its own units.
+
+### `@sharadox/animation-web-library/ease`
+
+- `EASE: readonly [0.22, 1, 0.36, 1]`: The easing every Sharadox animation uses: a quick start that settles softly (cubic-bezier(0.22, 1, 0.36, 1)), for Motion's `ease` or CSS (`cubic-bezier(${EASE.join(", ")})`).
+
+### `@sharadox/animation-web-library/floating-mark`
+
+- `FloatingMark(properties: FloatingMarkProperties): Element`: A flat mark (an SVG) as polished metal in 3D, lit by a soft studio environment so it reflects light like metal, inside a `@react-three/fiber` `Canvas`.
+- `interface MarkMaterial`: The mark's surface (three.js `MeshPhysicalMaterial` values).
+- `type MarkEntrance = "rise" | "fade"`: How the mark appears: rising into place while it fades in, or only fading in where it rests.
+- `interface FloatingMarkProperties`
+
+### `@sharadox/animation-web-library/floating-mark-scene`
+
+- `default(properties: FloatingMarkSceneProperties): Element`: A flat mark floating in 3D on its own canvas, filling its box: it floats, faces the pointer when it comes near and can be grabbed and spun (see `FloatingMark`).
+- `interface FloatingMarkSceneProperties extends Pick<FloatingMarkProperties, "svg" | "shape" | "position" | "rest" | "material" | "environmentBlur" | "entrance" | "onStart">`
+
+### `@sharadox/animation-web-library/in-view`
+
+- `useInView(threshold?: number): readonly [RefObject<Target | null>, boolean]`: True once the element has been at least `threshold` visible.
+
+### `@sharadox/animation-web-library/mark-control`
+
+- `useMarkControl(): MarkControlHandle<Box>`: Everything a scene with a floating mark needs from the visitor: where the pointer is (measured against the scene's box), whether it is near the mark (only then does the mark face it; otherwise it floats by itself), drags that start on the mark and spin it, the throw when it is let go, and whether the box is on screen.
+- `interface MarkControl`: What the visitor is doing with the pointer, shared by the scene (which listens) and the mark (which moves).
+- `interface MarkControlHandle`: What `useMarkControl` gives a scene.
+
+### `@sharadox/animation-web-library/mark-geometry`
+
+- `markGeometry(properties: MarkGeometryOptions): ExtrudeGeometry`: A flat mark as a solid: its SVG paths extruded with a soft bevel, centered on the origin, scaled so the drawing is `width` scene units wide, and turned the right way up (SVG's y axis points down).
+- `interface MarkGeometryOptions`
+
+### `@sharadox/animation-web-library/marquee`
+
+- `useMarquee(properties?: MarqueeOptions): RefObject<Track | null>`: An endless strip that slides on its own and can be grabbed and flung by hand (mouse or touch), with inertia, or scrolled sideways (a trackpad's horizontal swipe, or Shift with a mouse wheel), which glides like the page's own smooth scrolling instead of jumping.
+- `interface MarqueeOptions`
+
+### `@sharadox/animation-web-library/offscreen-loops`
+
+- `OffscreenLoops(properties: OffscreenLoopsProperties): null`: Lets endless CSS animations rest while what they move is off screen: each pauses where it is and plays on from there a little before it comes back, so nothing looks different but the page stops working for what nobody sees (main-thread animations of shadows, backgrounds or filters cost every frame, wherever the visitor is).
+- `interface OffscreenLoopsProperties`
+
+### `@sharadox/animation-web-library/reveal`
+
+- `Reveal(properties: RevealProperties): Element`: Fades, lifts and (optionally) unblurs its children into place the first time they scroll into view.
+- `interface RevealProperties`
+
+### `@sharadox/animation-web-library/scroll-word`
+
+- `ScrollWords(properties: ScrollWordsProperties): Element`: A paragraph that lights up word by word as it scrolls through the viewport: each word's opacity rises, or, with `variable`, a CSS custom property the page's own colors follow.
+- `interface ScrollWordsProperties`
+
+### `@sharadox/animation-web-library/scroll-word/word`
+
+- `ScrollWord(properties: ScrollWordProperties): Element`: One word that brightens when scroll progress reaches its place in the sentence.
+- `interface ScrollWordProperties`
