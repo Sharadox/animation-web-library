@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/animation-web-library`, newest first.
 
+## 0.5.2
+
+Documentation from its JSDoc: documentation.json, llms.txt and a short README, written by documentation-generate; a shorter agent guide.
+
 ## 0.5.1
 
 ScrollWords takes variable: a CSS custom property that receives each word's progress (0 to 1) instead of its opacity, so a page can light the words with its own colors and keep their contrast.

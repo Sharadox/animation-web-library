@@ -1,0 +1,863 @@
+{
+  "name": "@sharadox/animation-web-library",
+  "description": "Scroll, number and 3D animations for React: reveal on view, words lighting up on scroll, in-view, count-up, an endless marquee you can drag, and a logo floating in 3D.",
+  "homepage": "https://sharadox.com/en/documentation/animation-web-library",
+  "install": "pnpm add @sharadox/animation-web-library",
+  "guide": "Animations for React websites: content that reveals as it scrolls into view, sentences that light up word by word, counters that count up, an endless strip you can grab and fling, and a logo floating in 3D. Each one respects reduced-motion settings.\n\n## API\n\n| Import                                   | Export                                                                                                         | What it does                                                                                                                                                                                                                                                                                                                                                        |\n| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| `…/ease`                                 | `EASE`: the easing every animation uses, cubic-bezier(0.22, 1, 0.36, 1)                                        |\n| `…/reveal`                               | `<Reveal delay? y? blur? margin? className?>`                                                                  | Fades, lifts and unblurs its children the first time they scroll into view (Motion)                                                                                                                                                                                                                                                                                 |\n| `…/scroll-word`                          | `<ScrollWords text className? offset? opacity? span? variable?>`                                               | A paragraph whose words brighten as it scrolls through the viewport; with `variable` (\"--lit\"), each word's progress (0 to 1) goes to that CSS custom property instead of its opacity, for colors that keep the text's contrast                                                                                                                                     |\n| `…/in-view`                              | `useInView(threshold = 0.35)` → `[reference, inView]`                                                          | True once the element has been visible enough; stays true                                                                                                                                                                                                                                                                                                           |\n| `…/count-up`                             | `useCountUp(target, start, durationMilliseconds = 1600)`                                                       | Eases a number from 0 to the target; jumps there with reduced motion                                                                                                                                                                                                                                                                                                |\n| `…/marquee`                              | `useMarquee({ speed = 40 })` → reference                                                                       | An endless strip (two identical groups side by side) that slides, can be dragged and flung with inertia, and glides sideways under a trackpad or Shift + wheel                                                                                                                                                                                                      |\n| `…/floating-mark-scene` (default export) | `<FloatingMarkScene svg label width? fit? entrance? material? camera? background? lights? fallback? onStart?>` | A flat mark (an SVG) as polished metal floating in 3D, filling its box: it floats, faces the pointer when near, can be grabbed and spun, pauses off screen, and holds still with reduced motion. Fitted to the box (`fit`, half its smaller side by default) or a set `width`. Needs `three` and `@react-three/fiber`; load it with `next/dynamic` and `ssr: false` |\n\nThe 3D pieces need the optional peers `three` and `@react-three/fiber` (`pnpm add three @react-three/fiber`); nothing else in the library does.\n\n```tsx\n// A static flat mark shows first (no layout shift, no spinner); the 3D one fades in over it.\nconst FloatingMarkScene = dynamic(() => import(\"@sharadox/animation-web-library/floating-mark-scene\"), { ssr: false });\n<FloatingMarkScene svg={markSvg} label=\"Micael Pires\" fit={0.5} entrance=\"fade\" onStart={() => setStarted(true)} />;\n```\n\n```tsx\nconst [card, seen] = useInView<HTMLDivElement>();\nconst followers = useCountUp(12480, seen);\n```\n\n### Also exported\n\nSmaller parts, mostly building blocks of the main exports:\n\n- `…/floating-mark`: `<FloatingMark svg still control onLocate width? position? rest? shape? material? environmentBlur? entrance? onStart?>`, the mark itself inside a `Canvas` of your own (with `useMarkControl`), for scenes with more in them\n- `…/mark-control`: `useMarkControl<Box>()` → `{ box, control, locate, grabbable, grabbing, visible }`: the pointer, drags, throws and visibility a floating mark needs\n- `…/mark-geometry`: `markGeometry({ svg, width = 1, depth?, bevelThickness?, bevelSize?, bevelSegments = 4, curveSegments = 8 })` → a `three` `ExtrudeGeometry`: the drawing's paths extruded with a soft bevel, centered, the right way up\n- `…/drawing-size`: `drawingSize(svg)` → `{ width, height }` from the viewBox (or the width and height attributes)\n- `…/scroll-word/word`: ScrollWord: one word of a ScrollWords sentence, brightening as scroll progress reaches its place (used by ScrollWords)",
+  "modules": [
+    {
+      "name": "count-up",
+      "summary": "",
+      "exports": [
+        {
+          "name": "useCountUp",
+          "kind": "function",
+          "import": "@sharadox/animation-web-library/count-up",
+          "signatures": ["useCountUp(target: number, start: boolean, durationMilliseconds?: number): number"],
+          "summary": "Counts from 0 to `target` with an ease-out once `start` is true (for example from `useInView`). Jumps straight to\nthe target when the visitor prefers reduced motion, or when it starts during a soft navigation (the page rebuilt in\nplace, such as switching language), so a number already on screen doesn't count again.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "drawing-size",
+      "summary": "",
+      "exports": [
+        {
+          "name": "drawingSize",
+          "kind": "function",
+          "import": "@sharadox/animation-web-library/drawing-size",
+          "signatures": ["drawingSize(svg: string): DrawingSize"],
+          "summary": "An SVG drawing's size in its own units: its viewBox's width and height, or its `width` and `height` attributes when\nit has no viewBox.",
+          "examples": ["drawingSize('<svg viewBox=\"0 0 32 32\">…</svg>'); // { width: 32, height: 32 }"],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "DrawingSize",
+          "kind": "interface",
+          "import": "@sharadox/animation-web-library/drawing-size/type",
+          "signatures": ["interface DrawingSize"],
+          "summary": "A drawing's size in its own units.",
+          "examples": [],
+          "members": [
+            {
+              "name": "width",
+              "type": "number",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "height",
+              "type": "number",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "ease",
+      "summary": "",
+      "exports": [
+        {
+          "name": "EASE",
+          "kind": "constant",
+          "import": "@sharadox/animation-web-library/ease",
+          "signatures": ["EASE: readonly [0.22, 1, 0.36, 1]"],
+          "summary": "The easing every Sharadox animation uses: a quick start that settles softly (cubic-bezier(0.22, 1, 0.36, 1)), for\nMotion's `ease` or CSS (`cubic-bezier(${EASE.join(\", \")})`). One curve, so every movement on a site feels alike.",
+          "examples": ["<motion.div animate={{ opacity: 1 }} transition={{ duration: 0.6, ease: EASE }} />"],
+          "members": [],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "floating-mark",
+      "summary": "",
+      "exports": [
+        {
+          "name": "FloatingMark",
+          "kind": "component",
+          "import": "@sharadox/animation-web-library/floating-mark",
+          "signatures": ["FloatingMark(properties: FloatingMarkProperties): Element"],
+          "summary": "A flat mark (an SVG) as polished metal in 3D, lit by a soft studio environment so it reflects light like metal,\ninside a `@react-three/fiber` `Canvas`. It rises (or fades) into place and floats; it turns to face the pointer\nwhile it is near, and slowly looks around by itself otherwise; and it can be grabbed and spun all the way round,\ncarrying on with the throw and then settling back. It tells the scene where it is drawn, for that. Holds still\nwhen `still`. `FloatingMarkScene` gives it its canvas; use it directly in a scene of your own.",
+          "examples": [
+            "const { box, control, locate, visible } = useMarkControl<HTMLDivElement>();\n<div ref={box}>\n  <Canvas frameloop={visible ? \"always\" : \"never\"}>\n    <FloatingMark svg={svg} still={false} control={control} onLocate={locate} width={2} material={{ color: \"#d8b25f\" }} />\n  </Canvas>\n</div>"
+          ],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "MarkMaterial",
+          "kind": "interface",
+          "import": "@sharadox/animation-web-library/floating-mark/type",
+          "signatures": ["interface MarkMaterial"],
+          "summary": "The mark's surface (three.js `MeshPhysicalMaterial` values).",
+          "examples": [],
+          "members": [
+            {
+              "name": "color",
+              "type": "string",
+              "optional": true,
+              "summary": "Default `#ffffff` (polished silver once metallic).",
+              "default": ""
+            },
+            {
+              "name": "metalness",
+              "type": "number",
+              "optional": true,
+              "summary": "Default 1.",
+              "default": ""
+            },
+            {
+              "name": "roughness",
+              "type": "number",
+              "optional": true,
+              "summary": "Default 0.24.",
+              "default": ""
+            },
+            {
+              "name": "clearcoat",
+              "type": "number",
+              "optional": true,
+              "summary": "Default 0.6.",
+              "default": ""
+            },
+            {
+              "name": "clearcoatRoughness",
+              "type": "number",
+              "optional": true,
+              "summary": "Default 0.2.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        },
+        {
+          "name": "MarkEntrance",
+          "kind": "type",
+          "import": "@sharadox/animation-web-library/floating-mark/type",
+          "signatures": ["type MarkEntrance = \"rise\" | \"fade\""],
+          "summary": "How the mark appears: rising into place while it fades in, or only fading in where it rests.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "FloatingMarkProperties",
+          "kind": "interface",
+          "import": "@sharadox/animation-web-library/floating-mark/type",
+          "signatures": ["interface FloatingMarkProperties"],
+          "summary": "",
+          "examples": [],
+          "members": [
+            {
+              "name": "svg",
+              "type": "string",
+              "optional": false,
+              "summary": "The flat mark as an SVG document (see `markGeometry`).",
+              "default": ""
+            },
+            {
+              "name": "shape",
+              "type": "Omit<MarkGeometryOptions, \"svg\" | \"width\">",
+              "optional": true,
+              "summary": "How the solid is cut: depth and bevel, in the drawing's units (see `markGeometry`).",
+              "default": ""
+            },
+            {
+              "name": "width",
+              "type": "number",
+              "optional": true,
+              "summary": "The drawing's width in scene units. Default 1.",
+              "default": ""
+            },
+            {
+              "name": "position",
+              "type": "[number, number, number]",
+              "optional": true,
+              "summary": "Where it floats. Default the origin.",
+              "default": ""
+            },
+            {
+              "name": "rest",
+              "type": "{ yaw: number; pitch: number }",
+              "optional": true,
+              "summary": "The angle it rests at, in radians. Default facing the camera.",
+              "default": ""
+            },
+            {
+              "name": "still",
+              "type": "boolean",
+              "optional": false,
+              "summary": "Holds it still (the visitor prefers reduced motion): no floating, looking around or turning to the pointer.",
+              "default": ""
+            },
+            {
+              "name": "control",
+              "type": "RefObject<MarkControl>",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "onLocate",
+              "type": "(mark: { x: number; y: number; radius: number }) => void",
+              "optional": false,
+              "summary": "Told every frame where the mark is drawn (from the scene's `useMarkControl`).",
+              "default": ""
+            },
+            {
+              "name": "material",
+              "type": "MarkMaterial",
+              "optional": true,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "environmentBlur",
+              "type": "number",
+              "optional": true,
+              "summary": "How soft the studio room it reflects is (the blur of three.js's `RoomEnvironment`). Default 0.035.",
+              "default": ""
+            },
+            {
+              "name": "entrance",
+              "type": "MarkEntrance",
+              "optional": true,
+              "summary": "Default `\"rise\"`. After a soft navigation (a language switch) it is already in place either way.",
+              "default": ""
+            },
+            {
+              "name": "onStart",
+              "type": "() => void",
+              "optional": true,
+              "summary": "Called once, on the first frame drawn (to hide a flat stand-in, for example).",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "floating-mark-scene",
+      "summary": "",
+      "exports": [
+        {
+          "name": "default",
+          "kind": "function",
+          "import": "@sharadox/animation-web-library/floating-mark-scene",
+          "signatures": ["default(properties: FloatingMarkSceneProperties): Element"],
+          "summary": "A flat mark floating in 3D on its own canvas, filling its box: it floats, faces the pointer when it comes near and\ncan be grabbed and spun (see `FloatingMark`). It pauses off screen and holds still with reduced motion. Sized by\n`width`, or fitted to the box (`fit`, half its smaller side by default). Client only: load it with `next/dynamic`\nand `ssr: false`, and show the flat mark until `onStart` (or as `fallback`, without WebGL).",
+          "examples": [
+            "const FloatingMarkScene = dynamic(() => import(\"@sharadox/animation-web-library/floating-mark-scene\"), { ssr: false });\n<FloatingMarkScene svg={svg} label=\"Micael Pires\" fit={0.5} entrance=\"fade\" className={styles.scene} />"
+          ],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "FloatingMarkSceneProperties",
+          "kind": "interface",
+          "import": "@sharadox/animation-web-library/floating-mark-scene/type",
+          "signatures": [
+            "interface FloatingMarkSceneProperties extends Pick<FloatingMarkProperties, \"svg\" | \"shape\" | \"position\" | \"rest\" | \"material\" | \"environmentBlur\" | \"entrance\" | \"onStart\">"
+          ],
+          "summary": "",
+          "examples": [],
+          "members": [
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "summary": "Accessible name of the scene (the mark's name).",
+              "default": ""
+            },
+            {
+              "name": "width",
+              "type": "number",
+              "optional": true,
+              "summary": "The drawing's width in scene units; without it the mark is fitted to the box (see `fit`).",
+              "default": ""
+            },
+            {
+              "name": "fit",
+              "type": "number",
+              "optional": true,
+              "summary": "Without `width`: the share of the box's smaller side the mark's larger side takes (at the mark's distance from the\ncamera), following the box as it resizes. Default 0.5.",
+              "default": ""
+            },
+            {
+              "name": "camera",
+              "type": "{ position: [number, number, number]; fov: number }",
+              "optional": true,
+              "summary": "Default `{ position: [0, 0, 5], fov: 35 }`.",
+              "default": ""
+            },
+            {
+              "name": "background",
+              "type": "string",
+              "optional": true,
+              "summary": "An opaque background color; without one the canvas is transparent and the page shows through.",
+              "default": ""
+            },
+            {
+              "name": "lights",
+              "type": "ReactNode",
+              "optional": true,
+              "summary": "The scene's lights. Default a soft ambient light, a key light from the top left and a point light below right.",
+              "default": ""
+            },
+            {
+              "name": "fallback",
+              "type": "ReactNode",
+              "optional": true,
+              "summary": "What shows instead without WebGL (the flat mark, for example).",
+              "default": ""
+            },
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "optional": true,
+              "summary": "More objects for the scene.",
+              "default": ""
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "optional": true,
+              "summary": "The scene's box (it fills it; give it a size).",
+              "default": ""
+            },
+            {
+              "name": "style",
+              "type": "CSSProperties",
+              "optional": true,
+              "summary": "",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "in-view",
+      "summary": "",
+      "exports": [
+        {
+          "name": "useInView",
+          "kind": "function",
+          "import": "@sharadox/animation-web-library/in-view",
+          "signatures": ["useInView(threshold?: number): readonly [RefObject<Target | null>, boolean]"],
+          "summary": "True once the element has been at least `threshold` visible. Stays true. When the page is rebuilt in place (a soft\nnavigation, such as switching language), an element already on screen counts as seen before the page is painted.",
+          "examples": [
+            "const [card, seen] = useInView<HTMLDivElement>();\n<div ref={card} className={seen ? styles.shown : undefined} />"
+          ],
+          "members": [],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "mark-control",
+      "summary": "",
+      "exports": [
+        {
+          "name": "useMarkControl",
+          "kind": "function",
+          "import": "@sharadox/animation-web-library/mark-control",
+          "signatures": ["useMarkControl(): MarkControlHandle<Box>"],
+          "summary": "Everything a scene with a floating mark needs from the visitor: where the pointer is (measured against the scene's\nbox), whether it is near the mark (only then does the mark face it; otherwise it floats by itself), drags that start\non the mark and spin it, the throw when it is let go, and whether the box is on screen.",
+          "examples": [
+            "const { box, control, locate, grabbable, grabbing, visible } = useMarkControl<HTMLDivElement>();\n<div ref={box}><Canvas frameloop={visible ? \"always\" : \"never\"}><FloatingMark control={control} onLocate={locate} … /></Canvas></div>"
+          ],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "MarkControl",
+          "kind": "interface",
+          "import": "@sharadox/animation-web-library/mark-control/type",
+          "signatures": ["interface MarkControl"],
+          "summary": "What the visitor is doing with the pointer, shared by the scene (which listens) and the mark (which moves).",
+          "examples": [],
+          "members": [
+            {
+              "name": "pointer",
+              "type": "{ x: number; y: number } | null",
+              "optional": false,
+              "summary": "The pointer over the scene, from -1 to 1 each way (y up), or null when it has not moved yet.",
+              "default": ""
+            },
+            {
+              "name": "mark",
+              "type": "{ x: number; y: number; radius: number } | null",
+              "optional": false,
+              "summary": "Where the mark is drawn, from -1 to 1 each way like `pointer`, and its radius across (a share of half the\nscene's width); the mark writes it every frame. Null until then.",
+              "default": ""
+            },
+            {
+              "name": "near",
+              "type": "boolean",
+              "optional": false,
+              "summary": "True while the pointer is near the mark: only then does the mark turn to face it.",
+              "default": ""
+            },
+            {
+              "name": "dragging",
+              "type": "boolean",
+              "optional": false,
+              "summary": "True while the visitor holds the mark.",
+              "default": ""
+            },
+            {
+              "name": "turned",
+              "type": "{ yaw: number; pitch: number }",
+              "optional": false,
+              "summary": "How far the visitor has turned the mark by hand in all, in radians (only ever added to).",
+              "default": ""
+            },
+            {
+              "name": "thrown",
+              "type": "{ yaw: number; pitch: number; count: number }",
+              "optional": false,
+              "summary": "The last throw: its speed in radians per second, and how many throws there have been.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        },
+        {
+          "name": "MarkControlHandle",
+          "kind": "interface",
+          "import": "@sharadox/animation-web-library/mark-control/type",
+          "signatures": ["interface MarkControlHandle"],
+          "summary": "What `useMarkControl` gives a scene.",
+          "examples": [],
+          "members": [
+            {
+              "name": "box",
+              "type": "RefObject<Box | null>",
+              "optional": false,
+              "summary": "Attach to the scene's box: it is watched for drags and for being on screen.",
+              "default": ""
+            },
+            {
+              "name": "control",
+              "type": "RefObject<MarkControl>",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "locate",
+              "type": "(mark: { x: number; y: number; radius: number }) => void",
+              "optional": false,
+              "summary": "Pass to the mark, which tells it where it is drawn every frame.",
+              "default": ""
+            },
+            {
+              "name": "grabbable",
+              "type": "boolean",
+              "optional": false,
+              "summary": "True while the pointer is on the mark, so it can be grabbed (for the grab cursor).",
+              "default": ""
+            },
+            {
+              "name": "grabbing",
+              "type": "boolean",
+              "optional": false,
+              "summary": "True while the visitor holds the mark (for the grabbing cursor).",
+              "default": ""
+            },
+            {
+              "name": "visible",
+              "type": "boolean",
+              "optional": false,
+              "summary": "False while the box is off screen, so the scene can stop drawing.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "mark-geometry",
+      "summary": "",
+      "exports": [
+        {
+          "name": "markGeometry",
+          "kind": "function",
+          "import": "@sharadox/animation-web-library/mark-geometry",
+          "signatures": ["markGeometry(properties: MarkGeometryOptions): ExtrudeGeometry"],
+          "summary": "A flat mark as a solid: its SVG paths extruded with a soft bevel, centered on the origin, scaled so the drawing is\n`width` scene units wide, and turned the right way up (SVG's y axis points down). Give its material\n`side: DoubleSide`, as flipping the y axis turns the faces inside out. Needs `three`.",
+          "examples": [
+            "const geometry = markGeometry({ svg: '<svg viewBox=\"0 0 32 32\"><path d=\"…\"/></svg>', width: 2 });"
+          ],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "MarkGeometryOptions",
+          "kind": "interface",
+          "import": "@sharadox/animation-web-library/mark-geometry/type",
+          "signatures": ["interface MarkGeometryOptions"],
+          "summary": "",
+          "examples": [],
+          "members": [
+            {
+              "name": "svg",
+              "type": "string",
+              "optional": false,
+              "summary": "The flat mark: an SVG document whose paths make its shape (fill rule respected), sized by its viewBox or width.",
+              "default": ""
+            },
+            {
+              "name": "width",
+              "type": "number",
+              "optional": true,
+              "summary": "The drawing's width in scene units (the viewBox's width, so a margin around the shape scales with it). Default 1.",
+              "default": ""
+            },
+            {
+              "name": "depth",
+              "type": "number",
+              "optional": true,
+              "summary": "How deep the solid is, in the drawing's units. Default 3.4% of the drawing's width.",
+              "default": ""
+            },
+            {
+              "name": "bevelThickness",
+              "type": "number",
+              "optional": true,
+              "summary": "How far the bevel reaches out from each face, in the drawing's units. Default 0.7% of the drawing's width.",
+              "default": ""
+            },
+            {
+              "name": "bevelSize",
+              "type": "number",
+              "optional": true,
+              "summary": "How far the bevel reaches into the outline, in the drawing's units. Default 0.26% of the drawing's width.",
+              "default": ""
+            },
+            {
+              "name": "bevelSegments",
+              "type": "number",
+              "optional": true,
+              "summary": "Steps in each bevel's curve. Default 4.",
+              "default": ""
+            },
+            {
+              "name": "curveSegments",
+              "type": "number",
+              "optional": true,
+              "summary": "Steps in each curve of the outline. Default 8.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "marquee",
+      "summary": "",
+      "exports": [
+        {
+          "name": "useMarquee",
+          "kind": "function",
+          "import": "@sharadox/animation-web-library/marquee",
+          "signatures": ["useMarquee(properties?: MarqueeOptions): RefObject<Track | null>"],
+          "summary": "An endless strip that slides on its own and can be grabbed and flung by hand (mouse or touch), with inertia, or\nscrolled sideways (a trackpad's horizontal swipe, or Shift with a mouse wheel), which glides like the page's own\nsmooth scrolling instead of jumping.\nAttach the returned reference to the track: an element holding two identical groups side by side, so moving it by\none group's width (half the track) looks the same. It does not move by itself when the visitor prefers reduced\nmotion, but can still be dragged. It only works while it is on screen: off screen it rests where it was (nobody\nsees it) and carries on from there when it comes back, and it measures the track only when its size changes,\nnever every frame, so it costs nothing while the page is read elsewhere.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "MarqueeOptions",
+          "kind": "interface",
+          "import": "@sharadox/animation-web-library/marquee/type",
+          "signatures": ["interface MarqueeOptions"],
+          "summary": "",
+          "examples": [],
+          "members": [
+            {
+              "name": "speed",
+              "type": "number",
+              "optional": true,
+              "summary": "Automatic speed in pixels per second (leftwards). 0 stops it.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "offscreen-loops",
+      "summary": "",
+      "exports": [
+        {
+          "name": "OffscreenLoops",
+          "kind": "component",
+          "import": "@sharadox/animation-web-library/offscreen-loops",
+          "signatures": ["OffscreenLoops(properties: OffscreenLoopsProperties): null"],
+          "summary": "Lets endless CSS animations rest while what they move is off screen: each pauses where it is and plays on from\nthere a little before it comes back, so nothing looks different but the page stops working for what nobody sees\n(main-thread animations of shadows, backgrounds or filters cost every frame, wherever the visitor is). SVG drawings\nanimated with SMIL (`<animate>`, which re-lay the page out every frame) rest the same way. It only resumes what\nit paused itself, and leaves entrances and scroll-driven animations alone. Put it once in the page.",
+          "examples": ["<OffscreenLoops />"],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "OffscreenLoopsProperties",
+          "kind": "interface",
+          "import": "@sharadox/animation-web-library/offscreen-loops/type",
+          "signatures": ["interface OffscreenLoopsProperties"],
+          "summary": "",
+          "examples": [],
+          "members": [
+            {
+              "name": "within",
+              "type": "string",
+              "optional": true,
+              "summary": "Where to look for endless animations: the page's main content by default.",
+              "default": ""
+            },
+            {
+              "name": "margin",
+              "type": "string",
+              "optional": true,
+              "summary": "How far beyond the screen an element counts as near, so its loops are playing again before it shows.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "reveal",
+      "summary": "",
+      "exports": [
+        {
+          "name": "Reveal",
+          "kind": "component",
+          "import": "@sharadox/animation-web-library/reveal",
+          "signatures": ["Reveal(properties: RevealProperties): Element"],
+          "summary": "Fades, lifts and (optionally) unblurs its children into place the first time they scroll into view. When the page\nis rebuilt in place (a soft navigation, such as switching language), the ones on screen show at once, before the\npage is painted; the rest still reveal as they scroll into view.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "RevealProperties",
+          "kind": "interface",
+          "import": "@sharadox/animation-web-library/reveal/type",
+          "signatures": ["interface RevealProperties"],
+          "summary": "",
+          "examples": [],
+          "members": [
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "delay",
+              "type": "number",
+              "optional": true,
+              "summary": "Seconds to wait before animating in.",
+              "default": ""
+            },
+            {
+              "name": "y",
+              "type": "number",
+              "optional": true,
+              "summary": "Starting vertical offset in pixels. Defaults to 24.",
+              "default": ""
+            },
+            {
+              "name": "blur",
+              "type": "number",
+              "optional": true,
+              "summary": "Starting blur in pixels; 0 turns the blur off. Defaults to 6.",
+              "default": ""
+            },
+            {
+              "name": "margin",
+              "type": "string",
+              "optional": true,
+              "summary": "How far inside the viewport the element must be before it reveals (a CSS margin). Defaults to \"-12% 0px\".",
+              "default": ""
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "optional": true,
+              "summary": "",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "scroll-word",
+      "summary": "",
+      "exports": [
+        {
+          "name": "ScrollWords",
+          "kind": "component",
+          "import": "@sharadox/animation-web-library/scroll-word",
+          "signatures": ["ScrollWords(properties: ScrollWordsProperties): Element"],
+          "summary": "A paragraph that lights up word by word as it scrolls through the viewport: each word's opacity rises, or, with\n`variable`, a CSS custom property the page's own colors follow.",
+          "examples": [
+            "<ScrollWords text=\"Simple, on purpose.\" className=\"statement\" />\n// .statement > span { color: color-mix(in srgb, var(--foreground) calc(var(--lit) * 100%), var(--foreground-3)); }\n<ScrollWords text=\"Simple, on purpose.\" className=\"statement\" variable=\"--lit\" />"
+          ],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "ScrollWordsProperties",
+          "kind": "interface",
+          "import": "@sharadox/animation-web-library/scroll-word/type",
+          "signatures": ["interface ScrollWordsProperties"],
+          "summary": "",
+          "examples": [],
+          "members": [
+            {
+              "name": "text",
+              "type": "string",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "optional": true,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "offset",
+              "type": "readonly [string, string]",
+              "optional": true,
+              "summary": "When lighting starts and ends, as Motion scroll offsets. Defaults to [\"start 80%\", \"end 40%\"].",
+              "default": ""
+            },
+            {
+              "name": "opacity",
+              "type": "readonly [number, number]",
+              "optional": true,
+              "summary": "Opacity before and after each word lights up. Defaults to [0.12, 1].",
+              "default": ""
+            },
+            {
+              "name": "span",
+              "type": "number",
+              "optional": true,
+              "summary": "How many words' worth of scroll each word takes to light up. Defaults to 1.5.",
+              "default": ""
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "optional": true,
+              "summary": "A CSS custom property (such as \"--lit\") that receives each word's progress, 0 to 1, instead of its opacity, so\nthe page lights the words with its own colors: dimmed by opacity, a word falls below the contrast text needs.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "scroll-word/word",
+      "summary": "",
+      "exports": [
+        {
+          "name": "ScrollWord",
+          "kind": "component",
+          "import": "@sharadox/animation-web-library/scroll-word/word",
+          "signatures": ["ScrollWord(properties: ScrollWordProperties): Element"],
+          "summary": "One word that brightens when scroll progress reaches its place in the sentence. The sentence is spread over\n`count - 1 + span` words' worth of progress, so the last word is fully lit when progress reaches 1. With a\n`variable`, the word's progress (0 to 1) goes to that CSS custom property instead of its opacity.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "ScrollWordProperties",
+          "kind": "interface",
+          "import": "@sharadox/animation-web-library/scroll-word/word/type",
+          "signatures": ["interface ScrollWordProperties"],
+          "summary": "",
+          "examples": [],
+          "members": [
+            {
+              "name": "word",
+              "type": "string",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "index",
+              "type": "number",
+              "optional": false,
+              "summary": "Position of the word in the sentence.",
+              "default": ""
+            },
+            {
+              "name": "count",
+              "type": "number",
+              "optional": false,
+              "summary": "Number of words in the sentence.",
+              "default": ""
+            },
+            {
+              "name": "progress",
+              "type": "MotionValue<number>",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "opacity",
+              "type": "readonly [number, number]",
+              "optional": false,
+              "summary": "Opacity before and after the word lights up.",
+              "default": ""
+            },
+            {
+              "name": "span",
+              "type": "number",
+              "optional": false,
+              "summary": "How many words' worth of scroll each word takes to light up.",
+              "default": ""
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "optional": true,
+              "summary": "A CSS custom property that receives the word's progress, 0 to 1, instead of its opacity.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    }
+  ]
+}
